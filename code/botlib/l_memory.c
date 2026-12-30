@@ -41,6 +41,10 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #define MEM_ID		0x12345678l
 #define HUNK_ID		0x87654321l
 
+//the size of an id in front of a memory block, which has to leave the block
+//aligned for any type
+#define MEMID_SIZE	PAD(sizeof(unsigned long int), sizeof(void *))
+
 int allocatedmemory;
 int totalmemorysize;
 int numblocks;
@@ -346,11 +350,11 @@ void *GetMemory(unsigned long size)
 	void *ptr;
 	unsigned long int *memid;
 
-	ptr = botimport.GetMemory(size + sizeof(unsigned long int));
+	ptr = botimport.GetMemory(size + MEMID_SIZE);
 	if (!ptr) return NULL;
 	memid = (unsigned long int *) ptr;
 	*memid = MEM_ID;
-	return (unsigned long int *) ((char *) ptr + sizeof(unsigned long int));
+	return (unsigned long int *) ((char *) ptr + MEMID_SIZE);
 } //end of the function GetMemory
 //===========================================================================
 //
@@ -388,11 +392,11 @@ void *GetHunkMemory(unsigned long size)
 	void *ptr;
 	unsigned long int *memid;
 
-	ptr = botimport.HunkAlloc(size + sizeof(unsigned long int));
+	ptr = botimport.HunkAlloc(size + MEMID_SIZE);
 	if (!ptr) return NULL;
 	memid = (unsigned long int *) ptr;
 	*memid = HUNK_ID;
-	return (unsigned long int *) ((char *) ptr + sizeof(unsigned long int));
+	return (unsigned long int *) ((char *) ptr + MEMID_SIZE);
 } //end of the function GetHunkMemory
 //===========================================================================
 //
@@ -425,7 +429,7 @@ void FreeMemory(void *ptr)
 {
 	unsigned long int *memid;
 
-	memid = (unsigned long int *) ((char *) ptr - sizeof(unsigned long int));
+	memid = (unsigned long int *) ((char *) ptr - MEMID_SIZE);
 
 	if (*memid == MEM_ID)
 	{

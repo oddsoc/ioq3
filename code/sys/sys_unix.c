@@ -35,9 +35,17 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include <sys/mman.h>
 #include <sys/time.h>
 #include <pwd.h>
+#if defined(__FreeBSD__) && !defined(__GNUC__)
+// These headers use inline assembly, which not every compiler has
+char *basename( char *path );
+char *dirname( char *path );
+int fesetround( int round );
+#define FE_TONEAREST 0
+#else
 #include <libgen.h>
-#include <fcntl.h>
 #include <fenv.h>
+#endif
+#include <fcntl.h>
 #include <sys/wait.h>
 #include <time.h>
 #include <sys/resource.h>

@@ -34,6 +34,10 @@ Q_EXPORT void dllEntry( intptr_t (QDECL *syscallptr)( intptr_t arg,... ) ) {
 	syscall = syscallptr;
 }
 
+#ifdef __CHERI_PURE_CAPABILITY__
+#define syscall(...) VM_SYSCALL(syscall, __VA_ARGS__)
+#endif
+
 int PASSFLOAT( float x ) {
 	floatint_t fi;
 	fi.f = x;

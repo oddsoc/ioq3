@@ -10,7 +10,7 @@ function(disable_warnings)
             # meta-warning D9025, so instead we have to individually disable them:
             set_source_files_properties(${FILE} PROPERTIES COMPILE_FLAGS
                 "/wd4131 /wd4245 /wd4100 /wd4127 /wd4244 /wd4310 /wd4457 /wd4456 /wd4701 /wd4305 /wd4189 /wd4232")
-        else()
+        elseif(NOT CMAKE_C_COMPILER_ID STREQUAL "asjcc") # which has no option for it
             set_source_files_properties(${FILE} PROPERTIES COMPILE_FLAGS -w)
         endif()
     endforeach()

@@ -253,6 +253,10 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #define HAVE_VM_COMPILED
 #elif defined __axp__
 #define ARCH_STRING "alpha"
+#elif defined __riscv && defined __CHERI_PURE_CAPABILITY__
+#define ARCH_STRING "riscv64y"
+#elif defined __riscv
+#define ARCH_STRING "riscv64"
 #endif
 
 #if BYTE_ORDER == BIG_ENDIAN

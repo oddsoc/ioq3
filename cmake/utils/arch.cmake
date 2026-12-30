@@ -1,5 +1,10 @@
 include_guard(GLOBAL)
 
+# A toolchain file can set this, if the compiler doesn't show messages from pragmas
+if(ARCH)
+    return()
+endif()
+
 set(DETECT_ARCH_C ${CMAKE_BINARY_DIR}/detect_arch.c)
 
 file(WRITE ${DETECT_ARCH_C}

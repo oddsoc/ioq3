@@ -145,6 +145,18 @@ For Emscripten,
   6. Debugging the C code is possible using a Chrome extension. For details
      see https://developer.chrome.com/blog/wasm-debugging-2020
 
+For CheriBSD on 64-bit RISC-V, where every pointer is a capability,
+  1. Install asjcc, and the versions of clang and lld which are for CHERI's RVY
+     extension. asjcc compiles and clang links.
+  2. `cmake -S . -B build --toolchain cmake/toolchains/cheribsd-asjcc.cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_SYSROOT=<sysroot>`,
+     where `<sysroot>` has CheriBSD's headers and libraries. Add
+     `-DCMAKE_C_COMPILER=<path>` and `-DCHERI_CLANG=<path>` if they aren't in `$PATH`.
+  3. `cmake --build build`
+  4. The client needs SDL2 to be built for CheriBSD too. Use `-DBUILD_CLIENT=OFF`
+     to only build the server and the game libraries.
+  5. Mods have to be recompiled if they use native libraries, but QVM files work as
+     they are. They're interpreted, as there's no compiler for them here.
+
 Installation, for *nix
   1. Set the CMAKE_INSTALL_PREFIX to your prefered installation directory.
      By default it will be set to /opt/quake3/.

@@ -13,6 +13,11 @@ if(USE_INTERNAL_JPEG)
     find_include_dirs(JPEG_INCLUDE_DIRS ${INTERNAL_JPEG_DIR})
     set(JPEG_DEFINITIONS USE_INTERNAL_JPEG)
     list(APPEND RENDERER_LIBRARY_SOURCES ${JPEG_SOURCES})
+    if(CMAKE_SIZEOF_VOID_P EQUAL 16)
+        # What it allocates has to be aligned for pointers, which are capabilities.
+        # The default is a double
+        list(APPEND RENDERER_DEFINITIONS ALIGN_TYPE=__intcap_t)
+    endif()
 else()
     find_package(JPEG REQUIRED)
 endif()

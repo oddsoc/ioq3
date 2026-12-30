@@ -362,6 +362,10 @@ void	VM_Forced_Unload_Done(void);
 vm_t	*VM_Restart(vm_t *vm, qboolean unpure);
 
 intptr_t		QDECL VM_Call( vm_t *vm, int callNum, ... );
+#ifdef __CHERI_PURE_CAPABILITY__
+// VM_Call always reads 12 arguments, and it's a bounds violation if there are fewer
+#define VM_Call(...) VM_Call(__VA_ARGS__, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+#endif
 
 void	VM_Debug( int level );
 

@@ -209,6 +209,20 @@ typedef int		clipHandle_t;
 
 #define PADP(base, alignment)	((void *) PAD((intptr_t) (base), (alignment)))
 
+#if defined(__CHERI_PURE_CAPABILITY__) && !defined(Q3_VM)
+// VM_DllSyscall always reads 15 arguments after the first, all as intptr_t. Here
+// that's a capability, so an int passed as it is would be the wrong size, and
+// reading more arguments than there are is a bounds violation. This makes a call
+// to a variadic function have exactly the arguments which it reads.
+#define VM_SYSCALL(func, ...) VM_SYSCALL_16(func, __VA_ARGS__, \
+	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+#define VM_SYSCALL_16(func, a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, ...) \
+	func((intptr_t)(a), (intptr_t)(b), (intptr_t)(c), (intptr_t)(d), \
+		(intptr_t)(e), (intptr_t)(f), (intptr_t)(g), (intptr_t)(h), \
+		(intptr_t)(i), (intptr_t)(j), (intptr_t)(k), (intptr_t)(l), \
+		(intptr_t)(m), (intptr_t)(n), (intptr_t)(o), (intptr_t)(p))
+#endif
+
 #ifndef NULL
 #define NULL ((void *)0)
 #endif
@@ -463,7 +477,14 @@ int Q_isnan(float x);
 #else
   // Q_ftol must expand to a function name so the pluggable renderer can take
   // its address
-  #define Q_ftol lrintf
+  #if defined(__FreeBSD__) && defined(__riscv)
+    // lrintf can leave the rounding mode as something invalid there, after which
+    // any floating point instruction could raise SIGILL. It uses feholdexcept,
+    // which doesn't save anything for feupdateenv to restore.
+    static ID_INLINE long Q_ftol( float f ) { return (long)rintf( f ); }
+  #else
+    #define Q_ftol lrintf
+  #endif
   #define Q_SnapVector(vec)\
 	do\
 	{\

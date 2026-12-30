@@ -1246,6 +1246,9 @@ Goals:
 typedef struct {
 	int		magic;
 	int		size;
+#ifdef __CHERI_PURE_CAPABILITY__
+	intptr_t	align[1];	// keeps what follows aligned for pointers
+#endif
 } hunkHeader_t;
 
 typedef struct {
