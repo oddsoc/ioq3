@@ -1,3 +1,23 @@
+# ioquake3 for asjcc
+
+This is a fork of [ioquake3](https://github.com/ioquake/ioq3). It is not the
+official project, and isn't supported by it.
+
+The purpose of this fork is to build and run ioquake3 with the asjcc C compiler,
+for CheriBSD on 64-bit RISC-V, where every pointer is a capability. The changes
+made here are for that, and aren't intended to be sent upstream. See
+[Compilation and installation](#compilation-and-installation) for how to build it.
+
+Credit for the engine goes to the ioquake3 project and its contributors, and to
+id Software for the original _Quake 3: Arena_ source. If you just want to play the
+game, or to develop a mod, use [ioquake3](https://ioquake3.org) itself. Please
+don't report problems with this fork to ioquake3.
+
+The rest of this file is ioquake3's own README, with the instructions for building
+with asjcc added.
+
+---
+
 ![Build](https://github.com/ioquake/ioq3/workflows/Build/badge.svg)
 
                    ,---------------------------------------.
