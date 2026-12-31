@@ -1711,7 +1711,9 @@ This function is called directly by the generated code
 ==============
 */
 
-#if defined(_MSC_VER) && defined(idx64)
+// Compilers without inline assembly call a function to do it
+#if idx64 && (defined(_MSC_VER) || defined(__ASJCC__))
+#define USE_QVMCALL64
 extern uint8_t qvmcall64(int *programStack, int *opStack, intptr_t *instructionPointers, byte *dataBase);
 #endif
 
@@ -1750,10 +1752,9 @@ int VM_CallCompiled(vm_t *vm, int *args)
 	*opStack = 0xDEADBEEF;
 	opStackOfs = 0;
 
-#ifdef _MSC_VER
-  #if idx64
+#ifdef USE_QVMCALL64
 	opStackOfs = qvmcall64(&programStack, opStack, vm->instructionPointers, vm->dataBase);
-  #else
+#elif defined(_MSC_VER)
 	__asm
 	{
 		pushad
@@ -1770,7 +1771,6 @@ int VM_CallCompiled(vm_t *vm, int *args)
 		
 		popad
 	}
-  #endif		
 #elif idx64
 	__asm__ volatile(
 		"movq %5, %%rax\n"

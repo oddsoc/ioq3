@@ -1,4 +1,5 @@
 include(compilers/appleclang)
+include(compilers/asjcc)
 include(compilers/clang)
 include(compilers/gcc)
 include(compilers/gnu)

@@ -4,8 +4,9 @@ This is a fork of [ioquake3](https://github.com/ioquake/ioq3). It is not the
 official project, and isn't supported by it.
 
 The purpose of this fork is to build and run ioquake3 with the asjcc C compiler,
-for CheriBSD on 64-bit RISC-V, where every pointer is a capability. The changes
-made here are for that, and aren't intended to be sent upstream. See
+either natively on x86-64 Linux, or for CheriBSD on 64-bit RISC-V, where every
+pointer is a capability. The changes made here are for that, and aren't intended to
+be sent upstream. See
 [Compilation and installation](#compilation-and-installation) for how to build it.
 
 Credit for the engine goes to the ioquake3 project and its contributors, and to
@@ -164,6 +165,25 @@ For Emscripten,
      in a web browser. Open the developer console to see errors and warnings.
   6. Debugging the C code is possible using a Chrome extension. For details
      see https://developer.chrome.com/blog/wasm-debugging-2020
+
+For x86-64 Linux, with asjcc,
+  1. Install asjcc, and what else is needed. For apt-based systems,
+     `sudo apt install cmake gcc libsdl2-dev`. asjcc compiles all of the C, and gcc is
+     only used to assemble and link.
+  2. `cmake -S . -B build --toolchain cmake/toolchains/x86_64-asjcc.cmake -DCMAKE_BUILD_TYPE=Release`.
+     Add `-DCMAKE_C_COMPILER=<path>` if asjcc isn't in `$PATH`, and `-DBUILD_CLIENT=OFF`
+     to only build the server and the game, which don't need SDL2.
+  3. `cmake --build build -j$(nproc)`
+  4. Copy or symlink your `.pk3` files into `build/Release/baseq3`.
+  5. `build/Release/ioquake3` runs the game, and `build/Release/ioq3ded` the server.
+
+  Or, once those are installed, `./build_and_run.sh --pk3 <folder>` does the rest and
+  starts the game in a window, where `<folder>` has your `.pk3` files. `--pk3` is only
+  needed the first time. `./build_and_run.sh --help` has the other options.
+
+  Use a new build directory if you've already built with another compiler. asjcc
+  doesn't tell Ninja which headers a file uses, so with `-G Ninja` a change to a
+  header needs a clean build. The default, make, doesn't have this problem.
 
 For CheriBSD on 64-bit RISC-V, where every pointer is a capability,
   1. Install asjcc, and the versions of clang and lld which are for CHERI's RVY

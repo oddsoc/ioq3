@@ -17,6 +17,14 @@ set(Q3CPP ${TOOLS_DIR}/$<CONFIG>/q3cpp${HOST_EXECUTABLE_SUFFIX})
 set(Q3LCC ${TOOLS_DIR}/$<CONFIG>/q3lcc${HOST_EXECUTABLE_SUFFIX})
 set(Q3ASM ${TOOLS_DIR}/$<CONFIG>/q3asm${HOST_EXECUTABLE_SUFFIX})
 
+# These run on the computer which is building, so when that's also what asjcc is
+# building for, it can compile them too
+if(CMAKE_C_COMPILER_ID STREQUAL "asjcc" AND NOT CMAKE_CROSSCOMPILING)
+    set(TOOLCHAIN_ARGS
+        -DCMAKE_TOOLCHAIN_FILE=${CMAKE_SOURCE_DIR}/cmake/toolchains/x86_64-asjcc.cmake
+        -DCMAKE_C_COMPILER=${CMAKE_C_COMPILER})
+endif()
+
 ExternalProject_Add(qvm_tools
     SOURCE_DIR ${CMAKE_SOURCE_DIR}/cmake/tools
     BINARY_DIR ${TOOLS_DIR}
@@ -25,6 +33,7 @@ ExternalProject_Add(qvm_tools
         -DCMAKE_MODULE_PATH=${CMAKE_MODULE_PATH}
         -DCMAKE_MINIMUM_REQUIRED_VERSION=${CMAKE_MINIMUM_REQUIRED_VERSION}
         ${BUILD_TYPE_ARG}
+        ${TOOLCHAIN_ARGS}
     BUILD_ALWAYS TRUE
     BUILD_BYPRODUCTS ${Q3RCC} ${Q3CPP} ${Q3LCC} ${Q3ASM}
     INSTALL_COMMAND "")
